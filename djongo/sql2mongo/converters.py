@@ -389,6 +389,7 @@ class NestedInQueryConverter(Converter):
         )
 
     def to_mongo(self):
+        selected = self._in_query.distinct or self._in_query.selected_columns
         pipeline = [
             {
                 '$lookup': {
@@ -403,7 +404,7 @@ class NestedInQueryConverter(Converter):
                         '$map': {
                             'input': '$_nested_in',
                             'as': 'lookup_result',
-                            'in': '$$lookup_result.' + self._in_query.selected_columns.sql_tokens[0].column
+                            'in': '$$lookup_result.' + selected.sql_tokens[0].column
                         }
                     }
                 }
